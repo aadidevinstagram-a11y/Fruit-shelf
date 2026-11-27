@@ -179,15 +179,46 @@ async function loadModel(){
   if(!model){try{if(window.tf)fresh=await tf.loadLayersModel("freshness/model.json")}catch(e){fresh=null}}
   $("aiTag").textContent=model?"· AI active":fresh?"· AI active (ripeness stages)":"· AI not trained yet (rough formula)";
 }
+
 async function predictOne(i,th){
-  if((!model&&!fresh)||!th)return null;
-  const img=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=th});
+  if(!th)return null;
+
+  const selectedModel = i.fruit === "Apple"
+    ? window.appleModel
+    : window.bananaModel;
+
+  if(!selectedModel)return null;
+
+  const img = await new Promise(resolve=>{
+    const m = new Image();
+    m.onload = ()=>resolve(m);
+    m.onerror = ()=>resolve(null);
+    m.src = th;
+  });
+
   if(!img)return null;
-  const px=()=>tf.browser.fromPixels(img).toFloat().div(127.5).sub(1).expandDims(0);
-  if(model){
-    const out=tf.tidy(()=>model.predict([px(),tf.tensor2d([feats(i,data["c"+i.ch])])]));
-    const d=(await out.data())[0];out.dispose();return d;
+
+  const predictions = await selectedModel.predict(img);
+
+  const probability = name =>
+    predictions.find(p=>p.className===name)?.probability || 0;
+
+  let days = 0;
+
+  if(i.fruit === "Apple"){
+    days =
+      probability("Fresh_Apple") * 10;
   }
+  else if(i.fruit === "Banana"){
+    days =
+      probability("Banana_Unripe") * 5 +
+      probability("Banana_HalfRipe") * 3 +
+      probability("Banana_Ripe") * 1;
+  }
+
+  return days * envFactor(i);
+}
+
   if(!PHOTO_FRUITS.includes(i.fruit))return null;
   // ripeness-stage model: probabilities for unripe, ripe, overripe, rotten -> expected days left
   const out=tf.tidy(()=>fresh.predict(px()));
