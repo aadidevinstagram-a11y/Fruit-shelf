@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111f">
+<title>Fruit Shelf AI</title>
+<style>
+:root{--bg:#07111f;--panel:#101d30;--panel2:#14243a;--line:#263a55;--text:#edf5ff;--muted:#91a5bf;--cyan:#42d6d0;--green:#63df9b;--yellow:#ffd166;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#16304a 0,#07111f 42%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.wrap{max-width:980px;margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#42d6d0,#4d8fff);display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.menuWrap{position:relative}.dots{background:var(--panel);border:1px solid var(--line);color:white;border-radius:12px;width:44px;height:44px;font-size:25px}
+.menu{display:none;position:absolute;right:0;top:52px;width:min(330px,88vw);z-index:20;background:#101d30;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 18px 45px #0009}
+.menu.show{display:block}.menu h3{font-size:14px;margin:0 0 12px}.menuRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}.menu small{color:var(--muted)}
+.switch{width:48px;height:27px;border-radius:20px;background:#43536a;padding:3px;transition:.2s}.switch:after{content:"";display:block;width:21px;height:21px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#169b76}.switch.on:after{transform:translateX(21px)}
+.iprow{display:flex;gap:7px;margin-top:8px}.iprow input{min-width:0;flex:1}
+input{background:#081525;border:1px solid var(--line);color:white;border-radius:9px;padding:10px;width:100%}
+.smallbtn{background:#203b55;color:#eaf7ff;border:1px solid #34516e;border-radius:9px;padding:9px 12px;font-size:12px}
+.statusbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.status{background:#101d30cc;border:1px solid var(--line);border-radius:14px;padding:13px}.status .label{color:var(--muted);font-size:11px}.status .value{font-weight:bold;margin-top:6px;font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-right:6px}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.panel{background:linear-gradient(145deg,#122239,#0d192a);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panelHead h2{font-size:16px;margin:0}.hint{color:var(--muted);font-size:11px}
+.chambers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chamber{background:#0a1728;border:1px solid #263d58;border-radius:15px;padding:15px;min-height:185px;position:relative;overflow:hidden}
+.chamber.selected{border-color:var(--cyan);box-shadow:0 0 0 1px #42d6d044}
+.fruitIcon{font-size:37px;margin:5px 0}.chamber h3{margin:0;font-size:15px}.empty{color:var(--muted);font-size:12px;margin-top:7px}
+.fruitName{font-size:14px;font-weight:bold;margin-top:8px}.fresh{font-size:12px;color:var(--green);margin-top:5px}.confidence{font-size:11px;color:var(--muted);margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.metric{background:#0a1728;border:1px solid #233a55;border-radius:12px;padding:11px}.metric .mLabel{font-size:10px;color:var(--muted)}.metric .mValue{font-size:17px;font-weight:bold;margin-top:6px}
+.controls{display:flex;gap:9px;flex-wrap:wrap}.primary{background:linear-gradient(120deg,#22b8b2,#3489d8);color:#03151d;font-weight:bold;border-radius:11px;padding:12px 17px}.secondary{background:#203750;color:#eaf5ff;border:1px solid #36516d;border-radius:11px;padding:12px 17px}.secondary:disabled,.primary:disabled{opacity:.4;cursor:not-allowed}
+.doorState{font-weight:bold;font-size:13px;color:var(--green)}.doorState.open{color:var(--yellow)}
+.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:11px}
+.history{font-size:12px;color:var(--muted);line-height:1.7;max-height:110px;overflow:auto}
+footer{text-align:center;color:#7188a5;font-size:10px;padding:8px 0 20px}
+.modalBack{display:none;position:fixed;inset:0;background:#020812d9;z-index:50;align-items:center;justify-content:center;padding:18px}
+.modalBack.show{display:flex}.modal{width:min(430px,100%);background:#122239;border:1px solid #38516f;border-radius:20px;padding:20px;box-shadow:0 20px 70px #000b}
+.modal h2{font-size:19px;margin:0 0 8px}.modal p{font-size:13px;color:var(--muted);line-height:1.5}.modalActions{display:flex;gap:9px;margin-top:15px}.modalActions button{flex:1}
+.fruitOptions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.fruitOption{background:#0b192b;border:1px solid #2a4563;border-radius:12px;padding:12px;color:white;text-align:left}.fruitOption:active{border-color:var(--cyan)}
+.hiddenVideo{position:fixed;width:1px;height:1px;left:-10px;top:-10px;opacity:0;pointer-events:none}
+@media(max-width:620px){.wrap{padding:13px}.statusbar{grid-template-columns:1fr 1fr}.statusbar .status:last-child{grid-column:span 2}.metrics{grid-template-columns:1fr 1fr}.chamber{padding:12px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<video id="cameraVideo" class="hiddenVideo" autoplay playsinline muted></video>
+<canvas id="captureCanvas" class="hiddenVideo"></canvas>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">🍏</div><div><h1>FRUIT SHELF AI</h1><div class="sub">Smart freshness monitoring system</div></div></div>
+  <div class="menuWrap">
+    <button class="dots" id="menuButton" aria-label="Settings">⋮</button>
+    <div class="menu" id="menu">
+      <h3>System settings</h3>
+      <div class="menuRow"><div><b>System power</b><br><small>OFF stops camera, photos and monitoring</small></div><button class="switch on" id="powerSwitch" aria-label="Toggle system"></button></div>
+      <hr style="border:0;border-top:1px solid #263a55">
+      <div class="menuRow"><div><b>ESP8266 connection</b><br><small id="espMenuStatus">Not connected</small></div><span id="espMenuDot" class="dot bad"></span></div>
+      <label class="hint" for="espIp">ESP8266 IP address</label>
+      <div class="iprow"><input id="espIp" placeholder="Example: 192.168.1.50" inputmode="decimal"><button class="smallbtn" id="connectButton">Connect</button></div>
+      <div class="note">Phone and ESP8266 must use the same Wi-Fi. The ESP8266 must provide a /data endpoint.</div>
+      <hr style="border:0;border-top:1px solid #263a55">
+      <div class="menuRow"><div><b>AI models</b><br><small id="modelMenuStatus">Loading models…</small></div><span id="modelMenuDot" class="dot"></span></div>
+      <button class="smallbtn" id="retryModels">Reload AI models</button>
+    </div>
+  </div>
+</header>
+
+<section class="statusbar">
+  <div class="status"><div class="label">SYSTEM</div><div class="value" id="systemStatus"><span class="dot ok"></span>ON</div></div>
+  <div class="status"><div class="label">AI ENGINE</div><div class="value" id="aiStatus"><span class="dot"></span>Loading…</div></div>
+  <div class="status"><div class="label">ESP8266</div><div class="value" id="espStatus"><span class="dot bad"></span>Not connected</div></div>
+</section>
+
+<section class="panel">
+  <div class="panelHead"><h2>Fruit chambers</h2><span class="hint">Tap a chamber to select it</span></div>
+  <div class="chambers">
+    <div class="chamber selected" id="appleChamber" data-slot="apple">
+      <h3>CHAMBER 01 · APPLE</h3><div class="fruitIcon">🍎</div>
+      <div class="empty" id="appleInfo">Waiting for fruit placement</div>
+      <div class="fruitName" id="appleName"></div><div class="fresh" id="appleFresh"></div><div class="confidence" id="appleConfidence"></div>
+    </div>
+    <div class="chamber" id="bananaChamber" data-slot="banana">
+      <h3>CHAMBER 02 · BANANA</h3><div class="fruitIcon">🍌</div>
+      <div class="empty" id="bananaInfo">Waiting for fruit placement</div>
+      <div class="fruitName" id="bananaName"></div><div class="fresh" id="bananaFresh"></div><div class="confidence" id="bananaConfidence"></div>
+    </div>
+  </div>
+  <div class="note">Fruit placement is confirmed when you close the simulated door. The camera works in the background; no live camera preview is shown.</div>
+</section>
+
+<section class="panel">
+  <div class="panelHead"><h2>Door simulation</h2><span class="doorState" id="doorState">● CLOSED</span></div>
+  <div class="controls">
+    <button class="secondary" id="openDoor">Open door</button>
+    <button class="primary" id="closeDoor">Close door · Scan fruit</button>
+  </div>
+  <div class="note" id="doorHint">Select a chamber, open the door, place a fruit, then close the door to identify it.</div>
+</section>
+
+<section class="panel">
+  <div class="panelHead"><h2>Environment sensors</h2><span class="hint">Live ESP8266 data</span></div>
+  <div class="metrics">
+    <div class="metric"><div class="mLabel">APPLE TEMP</div><div class="mValue" id="t1">-- °C</div></div>
+    <div class="metric"><div class="mLabel">APPLE HUMIDITY</div><div class="mValue" id="h1">-- %</div></div>
+    <div class="metric"><div class="mLabel">BANANA TEMP</div><div class="mValue" id="t2">-- °C</div></div>
+    <div class="metric"><div class="mLabel">BANANA HUMIDITY</div><div class="mValue" id="h2">-- %</div></div>
+  </div>
+  <div class="note">MQ-3 is not used in this version. Temperature and humidity are shown only when the ESP8266 sends sensor data.</div>
+</section>
+
+<section class="panel">
+  <div class="panelHead"><h2>Monitoring history</h2><span class="hint">Automatic photo every hour</span></div>
+  <div class="history" id="history">No monitoring records yet.</div>
+  <div class="note" id="cameraStatus">Background camera: waiting for system start.</div>
+</section>
+<footer>AI freshness estimates are experimental and do not prove that food is safe to eat.</footer>
+</div>
+
+<div class="modalBack" id="modalBack">
+  <div class="modal">
+    <h2 id="modalTitle">Fruit detected</h2>
+    <p id="modalText">Is this an apple?</p>
+    <div id="yesNoActions" class="modalActions">
+      <button class="primary" id="yesApple">Yes, Apple 🍎</button>
+      <button class="secondary" id="noApple">No</button>
+    </div>
+    <div id="fruitChoices" style="display:none">
+      <p>Select the fruit placed in the chamber.</p>
+      <div class="fruitOptions">
+        <button class="fruitOption" data-fruit="Banana">🍌 Banana</button>
+        <button class="fruitOption" data-fruit="Orange">🍊 Orange</button>
+        <button class="fruitOption" data-fruit="Mango">🥭 Mango</button>
+        <button class="fruitOption" data-fruit="Grapes">🍇 Grapes</button>
+        <button class="fruitOption" data-fruit="Pear">🍐 Pear</button>
+      </div>
+    </div>
+    <div class="modalActions"><button class="secondary" id="cancelModal">Cancel</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const state = {
+  on:true, doorOpen:false, selected:'apple', stream:null, photo:null,
+  appleModel:null, bananaModel:null, modelReady:false, espIp:'',
+  espTimer:null, hourlyTimer:null, lastPhoto:0,
+  fruits:{apple:null,banana:null}, history:[]
+};
+const labels = {
+  apple:{Fresh_Apple:10,Rotten_Apple:0},
+  banana:{Banana_Unripe:5,Banana_HalfRipe:3,Banana_Ripe:1,Banana_Overripe:0}
+};
+function log(message){
+  const time=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  state.history.unshift(`${time} — ${message}`);
+  state.history=state.history.slice(0,12);
+  $('history').textContent=state.history.join('\n');
+  $('history').style.whiteSpace='pre-line';
+}
+function setDot(id,kind){$(id).className='dot '+kind}
+function setSystemUI(){
+  $('systemStatus').innerHTML=state.on?'<span class="dot ok"></span>ON':'<span class="dot bad"></span>OFF';
+  $('powerSwitch').classList.toggle('on',state.on);
+  $('openDoor').disabled=!state.on;
+  $('closeDoor').disabled=!state.on;
+  if(!state.on){$('cameraStatus').textContent='System OFF — camera and automatic monitoring are stopped.';$('doorHint').textContent='Turn the system ON from the three-dot menu to resume monitoring.'}
+  else {$('doorHint').textContent='Select a chamber, open the door, place a fruit, then close the door to identify it.'}
+}
+async function loadModels(){
+  $('aiStatus').innerHTML='<span class="dot"></span>Loading…';
+  $('modelMenuStatus').textContent='Loading Apple and Banana models…';
+  setDot('modelMenuDot','');
+  state.appleModel=null;state.bananaModel=null;state.modelReady=false;
+  if(!window.tmImage){modelResult(false,'AI library unavailable. Check internet connection.');return}
+  try{
+    const results=await Promise.allSettled([
+      tmImage.load('apple-model/model.json','apple-model/metadata.json'),
+      tmImage.load('banana/model.json','banana/metadata.json')
+    ]);
+    if(results[0].status==='fulfilled')state.appleModel=results[0].value;
+    if(results[1].status==='fulfilled')state.bananaModel=results[1].value;
+    state.modelReady=!!(state.appleModel&&state.bananaModel);
+    if(state.modelReady)modelResult(true,'Apple + Banana AI models ready');
+    else if(state.appleModel||state.bananaModel)modelResult(false,'Only one model loaded. Check model folders.');
+    else modelResult(false,'Models not found in app assets. Check build packaging.');
+  }catch(e){modelResult(false,'Model loading failed: '+e.message)}
+}
+function modelResult(ok,message){
+  $('aiStatus').innerHTML=ok?'<span class="dot ok"></span>READY':'<span class="dot bad"></span>UNAVAILABLE';
+  $('modelMenuStatus').textContent=message;
+  setDot('modelMenuDot',ok?'ok':'bad');
+}
+async function startCamera(){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera API unavailable in this app');
+    if(state.stream)state.stream.getTracks().forEach(t=>t.stop());
+    state.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    $('cameraVideo').srcObject=state.stream;
+    await $('cameraVideo').play();
+    $('cameraStatus').textContent='Background camera: connected (preview hidden).';
+    return true;
+  }catch(e){
+    $('cameraStatus').textContent='Camera unavailable: '+e.message+'. Check app camera permission.';
+    return false;
+  }
+}
+function stopCamera(){
+  if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null}
+  $('cameraVideo').srcObject=null;
+}
+async function capturePhoto(){
+  if(!state.on)return null;
+  if(!state.stream){const ok=await startCamera();if(!ok)return null}
+  const v=$('cameraVideo');
+  if(!v.videoWidth||!v.videoHeight)return null;
+  const c=$('captureCanvas');c.width=224;c.height=224;
+  const ctx=c.getContext('2d');
+  const scale=Math.max(224/v.videoWidth,224/v.videoHeight);
+  const w=v.videoWidth*scale,h=v.videoHeight*scale;
+  ctx.drawImage(v,(224-w)/2,(224-h)/2,w,h);
+  state.photo=c;
+  state.lastPhoto=Date.now();
+  return c;
+}
+async function predictFruit(fruit,photo){
+  const model=fruit==='Apple'?state.appleModel:fruit==='Banana'?state.bananaModel:null;
+  if(!model||!photo)return {label:'Photo or AI model unavailable',confidence:null,days:null};
+  try{
+    const predictions=await model.predict(photo);
+    const best=predictions.reduce((a,b)=>b.probability>a.probability?b:a,predictions[0]);
+    const days=fruit==='Apple'?(labels.apple[best.className]??null):(labels.banana[best.className]??null);
+    return {label:best.className.replace(/_/g,' '),confidence:best.probability,days};
+  }catch(e){return {label:'AI prediction failed',confidence:null,days:null}}
+}
+function renderFruit(slot){
+  const f=state.fruits[slot],prefix=slot==='apple'?'apple':'banana';
+  $(prefix+'Info').textContent=f?'Fruit recorded':'Waiting for fruit placement';
+  $(prefix+'Name').textContent=f?f.name:'';
+  $(prefix+'Fresh').textContent=f?(f.days===null?'AI estimate unavailable':`AI result: ${f.label} · Approx. ${f.days} day(s)`):'';
+  $(prefix+'Confidence').textContent=f&&f.confidence!==null?`Model confidence: ${(f.confidence*100).toFixed(1)}%`:'';
+}
+function selectSlot(slot){
+  state.selected=slot;
+  $('appleChamber').classList.toggle('selected',slot==='apple');
+  $('bananaChamber').classList.toggle('selected',slot==='banana');
+}
+async function saveFruit(name){
+  if(!state.on)return;
+  const slot=state.selected;
+  const photo=state.photo;
+  let result={label:'AI model unavailable',confidence:null,days:null};
+  if(name==='Apple'||name==='Banana')result=await predictFruit(name,photo);
+  state.fruits[slot]={name,...result,updated:Date.now()};
+  renderFruit(slot);
+  log(`${name} placed in ${slot==='apple'?'Apple':'Banana'} chamber${result.confidence!==null?' · AI analysed':''}`);
+  closeModal();
+}
+function openModal(){
+  $('modalBack').classList.add('show');
+  $('modalTitle').textContent='Fruit placement';
+  $('modalText').textContent='Is this an apple?';
+  $('yesNoActions').style.display='flex';
+  $('fruitChoices').style.display='none';
+}
+function closeModal(){$('modalBack').classList.remove('show')}
+async function doorClose(){
+  if(!state.on||!state.doorOpen)return;
+  state.doorOpen=false;
+  $('doorState').textContent='● CLOSED';$('doorState').classList.remove('open');
+  $('openDoor').disabled=false;$('closeDoor').disabled=true;
+  $('doorHint').textContent='Checking the fruit placement…';
+  await capturePhoto();
+  if(!state.on)return;
+  openModal();
+}
+async function hourlyCapture(){
+  if(!state.on)return;
+  const photo=await capturePhoto();
+  if(!photo){log('Hourly photo skipped — camera unavailable');return}
+  for(const slot of ['apple','banana']){
+    const f=state.fruits[slot];
+    if(f&&(f.name==='Apple'||f.name==='Banana')){
+      const r=await predictFruit(f.name,photo);
+      f.label=r.label;f.confidence=r.confidence;f.days=r.days;f.updated=Date.now();renderFruit(slot);
+    }
+  }
+  log('Hourly background photo and AI check completed');
+}
+function startHourly(){
+  clearInterval(state.hourlyTimer);
+  state.hourlyTimer=setInterval(hourlyCapture,60*60*1000);
+}
+function stopAll(){
+  clearInterval(state.hourlyTimer);clearInterval(state.espTimer);
+  stopCamera();
+  $('cameraStatus').textContent='System OFF — camera stopped.';
+  $('espStatus').innerHTML='<span class="dot bad"></span>Monitoring paused';
+}
+async function turnOn(){
+  state.on=true;setSystemUI();
+  await startCamera();
+  if(state.espIp)startEspPolling();
+  startHourly();
+  log('System switched ON');
+}
+function turnOff(){
+  state.on=false;setSystemUI();stopAll();closeModal();
+  log('System switched OFF');
+}
+async function connectEsp(){
+  const ip=$('espIp').value.trim();
+  if(!ip){$('espMenuStatus').textContent='Enter the ESP8266 IP address';return}
+  state.espIp=ip;
+  $('espMenuStatus').textContent='Connecting…';
+  if(state.on)startEspPolling();
+  else $('espMenuStatus').textContent='Saved. Turn system ON to connect.';
+}
+function startEspPolling(){
+  clearInterval(state.espTimer);
+  pollEsp();state.espTimer=setInterval(pollEsp,5000);
+}
+async function pollEsp(){
+  if(!state.on||!state.espIp)return;
+  try{
+    const response=await fetch('http://'+state.espIp+'/data',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(3500):undefined});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const d=await response.json();
+    const t1=d.t1??d.t??d.temperature,h1=d.h1??d.h??d.humidity;
+    const t2=d.t2??d.t??d.temperature,h2=d.h2??d.h??d.humidity;
+    $('t1').textContent=Number.isFinite(Number(t1))?Number(t1).toFixed(1)+' °C':'-- °C';
+    $('h1').textContent=Number.isFinite(Number(h1))?Number(h1).toFixed(0)+' %':'-- %';
+    $('t2').textContent=Number.isFinite(Number(t2))?Number(t2).toFixed(1)+' °C':'-- °C';
+    $('h2').textContent=Number.isFinite(Number(h2))?Number(h2).toFixed(0)+' %':'-- %';
+    $('espStatus').innerHTML='<span class="dot ok"></span>Connected';
+    $('espMenuStatus').textContent='Connected · '+state.espIp;setDot('espMenuDot','ok');
+  }catch(e){
+    $('espStatus').innerHTML='<span class="dot bad"></span>Not connected';
+    $('espMenuStatus').textContent='Not connected · Check IP/Wi-Fi';
+    setDot('espMenuDot','bad');
+  }
+}
+$('menuButton').addEventListener('click',()=> $('menu').classList.toggle('show'));
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target)&&e.target!==$('menuButton'))$('menu').classList.remove('show')});
+$('powerSwitch').addEventListener('click',()=>state.on?turnOff():turnOn());
+$('retryModels').addEventListener('click',loadModels);
+$('connectButton').addEventListener('click',connectEsp);
+$('espIp').addEventListener('keydown',e=>{if(e.key==='Enter')connectEsp()});
+$('appleChamber').addEventListener('click',()=>selectSlot('apple'));
+$('bananaChamber').addEventListener('click',()=>selectSlot('banana'));
+$('openDoor').addEventListener('click',()=>{
+  if(!state.on)return;
+  state.doorOpen=true;$('doorState').textContent='● OPEN';$('doorState').classList.add('open');
+  $('openDoor').disabled=true;$('closeDoor').disabled=false;
+  $('doorHint').textContent='Place one fruit in the selected chamber, then close the door.';
+  log('Door opened · '+(state.selected==='apple'?'Apple':'Banana')+' chamber selected');
+});
+$('closeDoor').addEventListener('click',doorClose);
+$('yesApple').addEventListener('click',()=>saveFruit('Apple'));
+$('noApple').addEventListener('click',()=>{$('yesNoActions').style.display='none';$('fruitChoices').style.display='block';$('modalText').textContent='Choose the fruit:'});
+document.querySelectorAll('.fruitOption').forEach(b=>b.addEventListener('click',()=>saveFruit(b.dataset.fruit)));
+$('cancelModal').addEventListener('click',closeModal);
+$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
+$('closeDoor').disabled=true;
+setSystemUI();
+loadModels();
+turnOn();
+})();
+</script>
+</body>
+</html>
