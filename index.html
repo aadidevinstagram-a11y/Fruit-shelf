@@ -1,33 +1,558 @@
-<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Smart Fruit Shelf</title>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Shelf</title>
+
+<script src="tf.min.js"></script>
+<script src="teachablemachine-image.min.js"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#070c16;--panel:#111b2b;--line:#24334b;--muted:#9eafc7;--mint:#78e6c8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14243a 0,#070c16 55%);color:#f2f6ff;font:15px system-ui,sans-serif}.app{max-width:760px;margin:auto;padding:18px 14px 30px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;letter-spacing:2px;color:var(--mint);font-weight:800}.state{font-size:11px;border:1px solid #2c695b;color:#8df0c7;border-radius:30px;padding:6px 10px}h1{font-size:28px;margin:8px 0 2px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.panel{background:linear-gradient(145deg,#142238,#0d1524);border:1px solid var(--line);border-radius:20px;padding:15px;margin:13px 0;box-shadow:0 12px 32px #0005}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:750}.live{font-size:11px;color:#ff7979;letter-spacing:1px}.camera{position:relative;overflow:hidden;border-radius:15px;background:#03070d;aspect-ratio:4/3;display:grid;place-items:center}.camera video{width:100%;height:100%;object-fit:cover;display:block}.placeholder{position:absolute;color:#91a3bd;text-align:center;padding:20px}.placeholder b{display:block;color:#dce8fa;margin-bottom:5px}.popup{position:absolute;left:12px;right:12px;bottom:12px;border:1px solid #ffffff35;border-radius:16px;padding:13px 15px;background:#07111beF;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0009;display:none}.popup.show{display:block;animation:rise .2s ease-out}@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}.pfruit{font-size:11px;letter-spacing:1.5px;color:#b7c7dc}.presult{font-size:25px;font-weight:900;margin:2px 0}.days{font-size:18px;font-weight:750}.good{color:#7be7a7}.bad{color:#ff8585}.warn{color:#ffd27a}.controls{display:flex;gap:9px;margin-top:11px}.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:800;background:var(--mint);color:#07151a;flex:1}.btn.secondary{background:#26364e;color:#eaf2ff}.btn:disabled{opacity:.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#091321;border:1px solid #1f3047;border-radius:14px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:23px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 2px 0}.row{display:flex;gap:10px;align-items:center}.row select{flex:1;min-width:0;background:#091321;color:white;border:1px solid #344761;border-radius:11px;padding:11px}.status{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 2px 0}.footer{text-align:center;color:#71839c;font-size:10px;margin-top:18px}
-</style></head><body><main class="app">
-<div class="top"><div class="brand">SMART FRUIT SHELF · AI MONITOR</div><div class="state" id="system">SYSTEM READY</div></div>
-<h1>Fruit Freshness Monitor</h1><p class="sub">Live camera · automatic AI scan · two chambers</p>
-<section class="panel"><div class="sectionhead"><span>LIVE CAMERA</span><span class="live" id="liveLabel">● CAMERA OFF</span></div>
-<div class="camera"><video id="video" autoplay muted playsinline></video><div class="placeholder" id="placeholder"><b>Camera preview</b>Start camera to scan the fruit</div>
-<div class="popup" id="popup"><div class="pfruit" id="pfruit">APPLE DETECTED</div><div class="presult good" id="presult">FRESH</div><div class="days" id="days">Estimated remaining: 4–5 days</div></div></div>
-<div class="controls"><button class="btn" id="start">START LIVE CAMERA</button><button class="btn secondary" id="stop" disabled>STOP</button></div>
-<div class="row" style="margin-top:12px"><label for="fruit" style="font-size:13px;font-weight:700">Chamber</label><select id="fruit"><option value="apple">Apple chamber</option><option value="banana">Banana chamber</option></select></div>
-<p class="status" id="aiStatus">Loading Apple and Banana AI models…</p><p class="hint">Keep one fruit centred in the camera. The result popup appears after several consistent AI readings.</p></section>
-<section class="panel"><div class="sectionhead">ENVIRONMENT</div><div class="grid"><div class="metric"><small>TEMPERATURE · SIMULATED</small><strong id="temp">25°C</strong></div><div class="metric"><small>HUMIDITY · SIMULATED</small><strong id="humidity">60%</strong></div></div><p class="hint">Demonstration values only: temperature varies from 24–26°C and humidity from 58–62%. ESP8266 is power only; no Wi-Fi or sensor readings.</p></section>
-<section class="panel"><div class="sectionhead">CHAMBER STATUS</div><div class="grid"><div class="metric"><small>APPLE</small><strong id="appleState">Waiting</strong></div><div class="metric"><small>BANANA</small><strong id="bananaState">Waiting</strong></div></div></section>
-<p class="footer">SCHOOL PROJECT DEMO · AI results are experimental, not a food-safety test or guaranteed expiry prediction.</p>
-</main><script>
-const ROOT='https://raw.githubusercontent.com/aadidevinstagram-a11y/Fruit-shelf/main/';
-const $=id=>document.getElementById(id);let models={apple:null,banana:null},stream=null,scanning=false,loopTimer=null,lastKey='',stable=0,lastShown=0;
-function popup(fruit,title,days,kind){$('pfruit').textContent=fruit.toUpperCase()+' DETECTED';$('presult').textContent=title;$('presult').className='presult '+kind;$('days').textContent=days;$('popup').classList.add('show');}
-function hidePopup(){ $('popup').classList.remove('show');lastKey='';stable=0;}
-async function loadModels(){let msgs=[];for(const f of ['apple','banana']){try{models[f]=await tmImage.load(ROOT+f+(f==='apple'?'-model':'')+'/model.json',ROOT+f+(f==='apple'?'-model':'')+'/metadata.json');msgs.push(f+' model loaded');}catch(e){msgs.push(f+' model failed to load');console.error(e)}}$('aiStatus').textContent=msgs.join(' · ');$('system').textContent=models.apple?'AI READY':'AI MODEL ERROR';}
-async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;await $('video').play();$('placeholder').style.display='none';$('liveLabel').textContent='● LIVE';$('liveLabel').style.color='#ff7777';$('start').disabled=true;$('stop').disabled=false;scanning=true;scanLoop();}catch(e){$('aiStatus').textContent='Camera could not start. Allow camera permission and open this page using HTTPS in Chrome.';console.error(e)}}
-function stopCamera(){scanning=false;if(loopTimer)clearTimeout(loopTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('placeholder').style.display='block';$('liveLabel').textContent='● CAMERA OFF';$('start').disabled=false;$('stop').disabled=true;hidePopup();}
-async function scanLoop(){if(!scanning)return;const fruit=$('fruit').value,model=models[fruit],v=$('video');if(model&&v.readyState>=2){try{const preds=await model.predict(v);preds.sort((a,b)=>b.probability-a.probability);const top=preds[0],cls=top.className.toLowerCase().replace(/[^a-z]/g,''),conf=top.probability;let key='',title='',days='',kind='warn';if(fruit==='apple'){if(cls.includes('rotten')){key='apple-rotten';title='ROTTEN';days='Estimated remaining: 0 days';kind='bad';}else if(cls.includes('fresh')){key='apple-fresh';title='FRESH';days='Estimated remaining: 4–5 days';kind='good';}}else{if(cls.includes('rotten')){key='banana-rotten';title='ROTTEN';days='Estimated remaining: 0 days';kind='bad';}else if(cls.includes('overripe')){key='banana-overripe';title='OVERRIPE';days='Ripeness detected; rotten status not learned';kind='warn';}else if(cls.includes('ripe')||cls.includes('halfr ipe'.replace(' ',''))||cls.includes('unripe')){key='banana-good';title='GOOD / RIPE';days='Estimated remaining: 2–3 days';kind='good';}}
-if(key&&conf>=0.72){if(key===lastKey)stable++;else{lastKey=key;stable=1;}if(stable>=3){popup(fruit,key.includes('banana')?'BANANA':'APPLE',title,kind);$('presult').textContent=title;$('days').textContent=days;$('appleState').textContent=fruit==='apple'?title:$('appleState').textContent;$('bananaState').textContent=fruit==='banana'?title:$('bananaState').textContent;lastShown=Date.now();}}else{stable=0;lastKey='';if(Date.now()-lastShown>2500)hidePopup();}}catch(e){$('aiStatus').textContent='AI scan error: '+e.message;}}
-loopTimer=setTimeout(scanLoop,900);}
-$('start').addEventListener('click',startCamera);$('stop').addEventListener('click',stopCamera);$('fruit').addEventListener('change',()=>{hidePopup();});
-function fluctuate(){$('temp').textContent=(24+Math.floor(Math.random()*3))+'°C';$('humidity').textContent=(58+Math.floor(Math.random()*5))+'%';}fluctuate();setInterval(fluctuate,12000);loadModels();
-</script></body></html>
+:root{
+  --bg:#edf1e8;
+  --card:#ffffff;
+  --green:#355b43;
+  --green2:#55765b;
+  --light:#dce8d8;
+  --text:#26392c;
+  --muted:#758477;
+  --line:#d9e2d5;
+  --warning:#a96b24;
+  --danger:#a33e3e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,system-ui,sans-serif;
+}
+.app{max-width:760px;margin:auto;padding:18px 15px 40px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--green)}
+.menuBtn{
+  border:0;background:var(--light);color:var(--green);
+  border-radius:12px;padding:10px 14px;font-size:22px;
+}
+h1{font-size:29px;margin:22px 0 5px;color:var(--green)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:17px;margin:13px 0;
+  box-shadow:0 5px 18px #29452b0b;
+}
+.sectionTitle{font-weight:800;color:var(--green);margin-bottom:12px}
+.chambers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chamber{
+  background:#f5f8f2;border:1px solid var(--line);
+  border-radius:17px;padding:14px;min-width:0;
+}
+.chamberIcon{font-size:35px;margin:4px 0 12px}
+.chamber h3{margin:0 0 5px;color:var(--green);font-size:16px}
+.chamber p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.chamberStatus{font-size:12px;color:var(--green);font-weight:700;margin-bottom:12px}
+button{
+  cursor:pointer;border:0;border-radius:12px;padding:12px;
+  font-weight:800;font-size:13px;
+}
+.primary{background:var(--green);color:white;width:100%}
+.secondary{background:var(--light);color:var(--green)}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.status{
+  padding:10px 12px;border-radius:12px;background:#f4f7f1;
+  color:var(--muted);font-size:12px;margin-top:12px;
+}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.metric{background:#f5f8f2;border:1px solid var(--line);padding:12px;border-radius:14px}
+.metric span{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+.metric strong{font-size:20px;color:var(--green)}
+.hidden{display:none!important}
+.view{display:none}
+.view.active{display:block}
+.cameraBox{
+  background:#18251d;border-radius:16px;overflow:hidden;
+  min-height:220px;display:grid;place-items:center;position:relative;
+}
+.cameraBox video,.cameraBox img{
+  width:100%;max-height:420px;object-fit:contain;
+}
+.cameraPlaceholder{color:#e4eee1;padding:25px;text-align:center}
+.field{width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:11px;background:#f8faf6;color:var(--text);margin:7px 0}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.resultTitle{font-size:24px;font-weight:900;color:var(--green)}
+.resultDays{font-size:18px;font-weight:800;margin:10px 0}
+.warning{background:#fff4e3;color:#80551f;padding:12px;border-radius:12px;font-size:13px}
+.danger{background:#fae9e7;color:#913d36;padding:12px;border-radius:12px;font-size:13px}
+.photoGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photoGrid img{width:100%;border-radius:12px}
+.menu{
+  position:absolute;right:15px;top:62px;z-index:5;
+  background:white;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 8px 25px #0002;padding:8px;width:190px;
+}
+.menu button{display:block;width:100%;text-align:left;background:white;color:var(--green);margin:2px 0}
+.menu button:hover{background:#edf3e9}
+.modal{
+  position:fixed;inset:0;background:#15251dcc;z-index:10;
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.open{display:flex}
+.modalCard{
+  background:white;border-radius:20px;padding:20px;
+  width:100%;max-width:430px;max-height:90vh;overflow:auto;
+}
+.modalCard h2{color:var(--green);margin-top:0}
+.modalActions{display:flex;gap:9px;margin-top:14px}
+.modalActions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:10px;margin:25px 0}
+@media(max-width:420px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .chambers{gap:8px}
+  .chamber{padding:11px}
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+<header>
+  <div class="brand">SMART SHELF</div>
+  <button class="menuBtn" id="menuButton" aria-label="Menu">⋮</button>
+</header>
+
+<div class="menu hidden" id="menu">
+  <button onclick="showView('cameraView')">📷 Live Camera</button>
+  <button onclick="showView('sensorView')">◉ Sensor Readings</button>
+  <button onclick="showView('photosView')">▧ Photos Taken</button>
+</div>
+
+<section id="homeView" class="view active">
+  <h1>Your Smart Shelf</h1>
+  <p class="sub">Place a fruit inside, close the chamber and scan it.</p>
+
+  <div class="card">
+    <div class="sectionTitle">YOUR CHAMBERS</div>
+    <div class="chambers">
+      <div class="chamber">
+        <div class="chamberIcon">🍎</div>
+        <h3>CHAMBER 1</h3>
+        <p>Android phone camera</p>
+        <div class="chamberStatus" id="status1">EMPTY</div>
+        <button class="primary" onclick="scanChamber(1)">SCAN CHAMBER</button>
+      </div>
+      <div class="chamber">
+        <div class="chamberIcon">🍌</div>
+        <h3>CHAMBER 2</h3>
+        <p>ESP32-S3 camera</p>
+        <div class="chamberStatus" id="status2">EMPTY</div>
+        <button class="primary" onclick="scanChamber(2)">SCAN CHAMBER</button>
+      </div>
+    </div>
+    <div class="status" id="mainStatus">Both chambers are ready.</div>
+  </div>
+
+  <div class="card">
+    <div class="sectionTitle">ENVIRONMENT</div>
+    <div class="metrics">
+      <div class="metric"><span>TEMPERATURE</span><strong id="homeTemp">-- °C</strong></div>
+      <div class="metric"><span>HUMIDITY</span><strong id="homeHumidity">-- %</strong></div>
+      <div class="metric"><span>MQ135 GAS</span><strong id="homeGas">--</strong></div>
+    </div>
+    <p class="small">Readings are supplied by the ESP32-S3. If disconnected, values remain unavailable.</p>
+  </div>
+</section>
+
+<section id="cameraView" class="view">
+  <h1>Live Camera</h1>
+  <p class="sub">Choose the camera you want to view.</p>
+  <div class="card">
+    <select class="field" id="cameraChoice">
+      <option value="1">Chamber 1 – Phone camera</option>
+      <option value="2">Chamber 2 – ESP32-S3 camera</option>
+    </select>
+    <div class="cameraBox">
+      <video id="phoneVideo" autoplay muted playsinline class="hidden"></video>
+      <img id="espPreview" class="hidden" alt="ESP32 camera preview">
+      <div class="cameraPlaceholder" id="cameraPlaceholder">Camera is not running.</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" onclick="startLiveCamera()">START CAMERA</button>
+      <button class="secondary" onclick="stopPhoneCamera()">STOP</button>
+    </div>
+    <p class="small" id="cameraStatus">Select a chamber and start its camera.</p>
+  </div>
+  <button class="secondary" onclick="showView('homeView')">← Back</button>
+</section>
+
+<section id="sensorView" class="view">
+  <h1>Sensor Readings</h1>
+  <p class="sub">Live readings received from your ESP32-S3.</p>
+  <div class="card">
+    <div class="metrics">
+      <div class="metric"><span>TEMPERATURE</span><strong id="sensorTemp">-- °C</strong></div>
+      <div class="metric"><span>HUMIDITY</span><strong id="sensorHumidity">-- %</strong></div>
+      <div class="metric"><span>MQ135 GAS</span><strong id="sensorGas">--</strong></div>
+    </div>
+    <p class="status" id="sensorConnection">ESP32-S3 not connected.</p>
+    <label class="small" for="espIp">ESP32-S3 IP address</label>
+    <input class="field" id="espIp" placeholder="Example: 192.168.1.50">
+    <button class="primary" onclick="saveEspSettings()">SAVE CONNECTION</button>
+    <p class="small">The ESP32-S3 and phone must be on the same Wi-Fi network. Enter the IP address shown by your ESP32 serial monitor.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <label class="small" for="gasLimit">Gas warning threshold (optional)</label>
+    <input class="field" id="gasLimit" type="number" placeholder="Set after sensor baseline testing">
+    <button class="secondary" onclick="saveGasLimit()">SAVE GAS THRESHOLD</button>
+    <div id="gasWarning" class="warning hidden" style="margin-top:12px"></div>
+  </div>
+  <button class="secondary" onclick="showView('homeView')">← Back</button>
+</section>
+
+<section id="photosView" class="view">
+  <h1>Photos Taken</h1>
+  <p class="sub">Images saved during chamber scans on this device.</p>
+  <div class="card">
+    <div id="photoList" class="photoGrid"></div>
+    <p id="noPhotos" class="small">No scan photos saved yet.</p>
+    <button class="secondary" onclick="clearPhotos()">CLEAR SAVED PHOTOS</button>
+  </div>
+  <button class="secondary" onclick="showView('homeView')">← Back</button>
+</section>
+
+<footer>
+  SMART SHELF · Experimental school project · Not a food-safety test
+</footer>
+</main>
+
+<div class="modal" id="confirmModal">
+  <div class="modalCard">
+    <h2>Confirm the fruit</h2>
+    <p id="confirmText">Which fruit did you place in this chamber?</p>
+    <img id="capturedImage" style="width:100%;border-radius:12px;max-height:200px;object-fit:contain;background:#edf1e8">
+    <label class="small" for="fruitChoice">Select the fruit</label>
+    <select class="field" id="fruitChoice">
+      <option value="apple">Apple</option>
+      <option value="banana">Banana</option>
+    </select>
+    <div class="modalActions">
+      <button class="secondary" onclick="closeConfirm()">CANCEL</button>
+      <button class="primary" onclick="confirmFruit()">YES, SCAN</button>
+    </div>
+    <p class="small">The current models classify fruit condition; they do not independently identify an unknown fruit.</p>
+  </div>
+</div>
+
+<div class="modal" id="resultModal">
+  <div class="modalCard">
+    <h2 id="resultHeading">Scan result</h2>
+    <img id="resultImage" style="width:100%;border-radius:12px;max-height:180px;object-fit:contain;background:#edf1e8">
+    <div class="resultTitle" id="resultCondition">Waiting</div>
+    <p id="resultConfidence" class="small"></p>
+    <div class="resultDays" id="resultDays">Remaining days: Not calibrated</div>
+    <div class="metrics">
+      <div class="metric"><span>TEMPERATURE</span><strong id="resultTemp">--</strong></div>
+      <div class="metric"><span>HUMIDITY</span><strong id="resultHumidity">--</strong></div>
+      <div class="metric"><span>MQ135 GAS</span><strong id="resultGas">--</strong></div>
+    </div>
+    <p class="small" id="resultNote"></p>
+    <button class="primary" style="margin-top:15px" onclick="closeResult()">DONE</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let models = {apple:null, banana:null};
+let phoneStream = null;
+let pendingChamber = 0;
+let pendingImage = null;
+let sensorData = null;
+let espIp = localStorage.getItem("espIp") || "";
+let gasLimit = Number(localStorage.getItem("gasLimit") || 0);
+
+$("espIp").value = espIp;
+$("gasLimit").value = gasLimit || "";
+
+$("menuButton").onclick = () => $("menu").classList.toggle("hidden");
+
+document.addEventListener("click", e => {
+  if (!e.target.closest("#menu") && !e.target.closest("#menuButton")) {
+    $("menu").classList.add("hidden");
+  }
+});
+
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(id).classList.add("active");
+  $("menu").classList.add("hidden");
+  if(id==="photosView") renderPhotos();
+  if(id==="sensorView") updateSensors();
+}
+
+function saveEspSettings(){
+  espIp = $("espIp").value.trim().replace(/^https?:\/\//,"").replace(/\/$/,"");
+  localStorage.setItem("espIp",espIp);
+  $("sensorConnection").textContent = "Saved ESP32-S3 address: " + (espIp || "not set");
+  updateSensors();
+}
+
+function saveGasLimit(){
+  gasLimit = Number($("gasLimit").value);
+  localStorage.setItem("gasLimit",String(gasLimit));
+  alert(gasLimit > 0 ? "Gas warning threshold saved." : "No gas threshold set.");
+}
+
+function espBase(){
+  return espIp ? "http://" + espIp : "";
+}
+
+async function loadModels(){
+  try{
+    if(!window.tmImage) throw new Error("AI library did not load.");
+    models.apple = await tmImage.load("apple-model/model.json","apple-model/");
+    models.banana = await tmImage.load("banana/model.json","banana/");
+    $("mainStatus").textContent = "Apple and banana AI models loaded.";
+  }catch(e){
+    $("mainStatus").textContent = "AI model loading error: " + e.message;
+    console.error(e);
+  }
+}
+
+async function startPhoneCamera(){
+  stopPhoneCamera();
+  phoneStream = await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:"environment"}},audio:false
+  });
+  $("phoneVideo").srcObject = phoneStream;
+  await $("phoneVideo").play();
+  $("phoneVideo").classList.remove("hidden");
+  $("espPreview").classList.add("hidden");
+  $("cameraPlaceholder").classList.add("hidden");
+  $("cameraStatus").textContent = "Chamber 1 phone camera is live.";
+}
+
+function stopPhoneCamera(){
+  if(phoneStream) phoneStream.getTracks().forEach(t=>t.stop());
+  phoneStream = null;
+  $("phoneVideo").srcObject = null;
+  $("phoneVideo").classList.add("hidden");
+}
+
+async function startLiveCamera(){
+  const chamber = Number($("cameraChoice").value);
+  try{
+    if(chamber===1){
+      await startPhoneCamera();
+    }else{
+      if(!espBase()) throw new Error("Enter the ESP32-S3 IP address in Sensor Readings.");
+      stopPhoneCamera();
+      $("espPreview").src = espBase()+"/stream?t="+Date.now();
+      $("espPreview").classList.remove("hidden");
+      $("cameraPlaceholder").classList.add("hidden");
+      $("phoneVideo").classList.add("hidden");
+      $("cameraStatus").textContent = "Connecting to ESP32-S3 camera stream...";
+    }
+  }catch(e){
+    $("cameraStatus").textContent = "Camera error: "+e.message;
+  }
+}
+
+async function capturePhone(){
+  if(!phoneStream) await startPhoneCamera();
+  const video = $("phoneVideo");
+  if(!video.videoWidth) throw new Error("Phone camera is not ready.");
+  const canvas = document.createElement("canvas");
+  canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  return canvas;
+}
+
+async function captureEsp(){
+  if(!espBase()) throw new Error("Enter the ESP32-S3 IP address first.");
+  const response = await fetch(espBase()+"/capture",{cache:"no-store"});
+  if(!response.ok) throw new Error("ESP32 capture failed: "+response.status);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  try{
+    const img = new Image();
+    img.crossOrigin="anonymous";
+    await new Promise((resolve,reject)=>{
+      img.onload=resolve;img.onerror=()=>reject(new Error("Could not read ESP32 image."));
+      img.src=url;
+    });
+    const canvas=document.createElement("canvas");
+    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    canvas.getContext("2d").drawImage(img,0,0);
+    return canvas;
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function scanChamber(chamber){
+  pendingChamber=chamber;
+  $("mainStatus").textContent="Capturing image from Chamber "+chamber+"...";
+  try{
+    const canvas = chamber===1 ? await capturePhone() : await captureEsp();
+    pendingImage=canvas;
+    const imageUrl=canvas.toDataURL("image/jpeg",0.72);
+    $("capturedImage").src=imageUrl;
+    $("confirmText").textContent="Chamber "+chamber+": confirm which fruit you placed.";
+    $("confirmModal").classList.add("open");
+  }catch(e){
+    $("mainStatus").textContent="Scan could not start: "+e.message;
+  }
+}
+
+function closeConfirm(){
+  $("confirmModal").classList.remove("open");
+  pendingImage=null;
+}
+
+async function confirmFruit(){
+  const fruit=$("fruitChoice").value;
+  if(!pendingImage) return;
+  $("confirmModal").classList.remove("open");
+  $("mainStatus").textContent="Running "+fruit+" freshness model...";
+  try{
+    const model=models[fruit];
+    if(!model) throw new Error("The "+fruit+" model is not loaded.");
+    const predictions=await model.predict(pendingImage);
+    predictions.sort((a,b)=>b.probability-a.probability);
+    const top=predictions[0];
+    if(!top || top.probability<0.60){
+      throw new Error("The result is uncertain. Try another clear photo.");
+    }
+    showResult(fruit,top,pendingImage);
+  }catch(e){
+    $("mainStatus").textContent="AI scan error: "+e.message;
+  }
+}
+
+function interpretClass(fruit,label){
+  const c=label.toLowerCase().replace(/[^a-z]/g,"");
+  if(c.includes("rotten")) return {
+    name:"Rotten",note:"The model detected its Rotten class."
+  };
+  if(fruit==="apple"){
+    if(c.includes("fresh")) return {
+      name:"Fresh – ripeness not classified",
+      note:"The current apple model only knows Fresh and Rotten. It cannot separate unripe, half-ripe and ripe."
+    };
+  }
+  if(fruit==="banana"){
+    if(c.includes("unripe")) return {name:"Unripe",note:"Banana model class: Unripe."};
+    if(c.includes("halfr ipe".replace(" ","")) || c.includes("halfripe"))
+      return {name:"Half-ripe",note:"Banana model class: Half-ripe."};
+    if(c==="ripe" || c.includes("bananaripe"))
+      return {name:"Ripe",note:"Banana model class: Ripe."};
+    if(c.includes("overripe")) return {
+      name:"Overripe – not confirmed rotten",
+      note:"Overripe is not the same as a confirmed Rotten class. This banana model has no Rotten class."
+    };
+  }
+  return {name:label,note:"Raw model class. This class needs review."};
+}
+
+function showResult(fruit,prediction,canvas){
+  const imageUrl=canvas.toDataURL("image/jpeg",0.72);
+  const condition=interpretClass(fruit,prediction.className);
+  $("resultHeading").textContent="CHAMBER "+pendingChamber+" · "+fruit.toUpperCase();
+  $("resultImage").src=imageUrl;
+  $("resultCondition").textContent=condition.name;
+  $("resultConfidence").textContent="AI confidence: "+Math.round(prediction.probability*100)+"%";
+  $("resultDays").textContent="Estimated remaining days: Not calibrated yet";
+  $("resultNote").textContent=condition.note+" Exact remaining shelf-life needs validated time-series data.";
+  $("status"+pendingChamber).textContent=fruit.toUpperCase()+" · SCANNED";
+  savePhoto(imageUrl,pendingChamber,fruit);
+  updateResultSensors();
+  $("resultModal").classList.add("open");
+  $("mainStatus").textContent="Chamber "+pendingChamber+" scan completed.";
+}
+
+function closeResult(){
+  $("resultModal").classList.remove("open");
+  pendingImage=null;
+}
+
+async function updateSensors(){
+  if(!espBase()){
+    $("sensorConnection").textContent="ESP32-S3 address not set.";
+    return;
+  }
+  try{
+    const response=await fetch(espBase()+"/api/sensors",{cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const d=await response.json();
+    sensorData=d;
+    const t=Number(d.temperature);
+    const h=Number(d.humidity);
+    const g=Number(d.gas);
+    if(!Number.isFinite(t)||!Number.isFinite(h)||!Number.isFinite(g))
+      throw new Error("Sensor response is missing temperature, humidity or gas.");
+    $("homeTemp").textContent=t.toFixed(1)+" °C";
+    $("homeHumidity").textContent=h.toFixed(0)+" %";
+    $("homeGas").textContent=g.toFixed(0);
+    $("sensorTemp").textContent=t.toFixed(1)+" °C";
+    $("sensorHumidity").textContent=h.toFixed(0)+" %";
+    $("sensorGas").textContent=g.toFixed(0);
+    $("sensorConnection").textContent="Connected · Last updated "+new Date().toLocaleTimeString();
+    if(gasLimit>0 && g>=gasLimit){
+      $("gasWarning").textContent="Possible deterioration warning: gas reading is above your saved threshold. Inspect the fruit. This is not proof of spoilage.";
+      $("gasWarning").classList.remove("hidden");
+      $("mainStatus").textContent="Warning: gas reading is above the saved threshold.";
+    }else{
+      $("gasWarning").classList.add("hidden");
+    }
+  }catch(e){
+    $("sensorConnection").textContent="ESP32-S3 disconnected or sensor data unavailable: "+e.message;
+  }
+}
+
+function updateResultSensors(){
+  const d=sensorData;
+  $("resultTemp").textContent=d ? Number(d.temperature).toFixed(1)+"°C" : "--";
+  $("resultHumidity").textContent=d ? Number(d.humidity).toFixed(0)+"%" : "--";
+  $("resultGas").textContent=d ? Number(d.gas).toFixed(0) : "--";
+}
+
+function savePhoto(data,chamber,fruit){
+  try{
+    const photos=JSON.parse(localStorage.getItem("shelfPhotos")||"[]");
+    photos.unshift({data,chamber,fruit,date:new Date().toLocaleString()});
+    localStorage.setItem("shelfPhotos",JSON.stringify(photos.slice(0,12)));
+  }catch(e){
+    $("mainStatus").textContent="Photo storage is full. Clear old photos and try again.";
+  }
+}
+
+function renderPhotos(){
+  const photos=JSON.parse(localStorage.getItem("shelfPhotos")||"[]");
+  $("photoList").innerHTML="";
+  $("noPhotos").classList.toggle("hidden",photos.length>0);
+  photos.forEach(p=>{
+    const box=document.createElement("div");
+    const img=document.createElement("img");
+    img.src=p.data;
+    const label=document.createElement("p");
+    label.className="small";
+    label.textContent="Chamber "+p.chamber+" · "+p.fruit+" · "+p.date;
+    box.append(img,label);
+    $("photoList").append(box);
+  });
+}
+
+function clearPhotos(){
+  if(confirm("Delete all saved scan photos?")){
+    localStorage.removeItem("shelfPhotos");
+    renderPhotos();
+  }
+}
+
+setInterval(updateSensors,5000);
+updateSensors();
+loadModels();
+</script>
+</body>
+</html>
