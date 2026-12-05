@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Shelf</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
@@ -12,171 +12,156 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
+ margin:0;background:#edf2e8;color:#203b2b;
  font-family:Arial,sans-serif;
- background:#eef3e9;
- color:#203b2c;
 }
 header{
- background:#244c35;
- color:white;
- padding:20px;
- text-align:center;
+ background:#244b35;color:white;padding:18px;
+ display:flex;justify-content:space-between;align-items:center;
 }
-main{padding:16px;max-width:700px;margin:auto}
+header h2{margin:0}
+#menuButton{font-size:25px;background:none;color:white}
+#menu{
+ display:none;background:#fff;padding:12px;
+ position:absolute;right:12px;top:60px;
+ border-radius:12px;box-shadow:0 4px 15px #0003;z-index:5;
+}
+#menu button{display:block;width:100%;text-align:left}
+main{max-width:750px;margin:auto;padding:14px}
 .card{
- background:white;
- border-radius:15px;
- padding:17px;
- margin:14px 0;
- box-shadow:0 3px 12px #0001;
+ background:white;border-radius:16px;padding:17px;
+ margin:14px 0;box-shadow:0 3px 12px #0001;
 }
-h2{margin-top:0}
-button,select{
- border:0;
- border-radius:9px;
- padding:12px;
- margin:5px 3px;
- font-size:15px;
+.chamber{
+ border:2px solid #dce8d9;border-radius:14px;
+ padding:15px;margin:12px 0;
 }
-button{background:#28613e;color:white}
-button.secondary{background:#e2eadf;color:#244c35}
-video,img{
- width:100%;
- max-height:320px;
- object-fit:contain;
- background:#18231c;
- border-radius:10px;
+.chamber h3{margin-top:0}
+button{
+ background:#28613e;color:white;border:0;
+ padding:12px 16px;border-radius:9px;
+ margin:4px;cursor:pointer;
 }
-.status{font-size:14px;color:#53705c}
-.result{
- font-size:21px;
- font-weight:bold;
- margin-top:12px;
+.secondary{background:#e2eadf;color:#244c35}
+video,img{width:100%;max-height:300px;object-fit:contain}
+input,select{
+ width:100%;padding:12px;border:1px solid #ccd8ca;
+ border-radius:8px;margin:7px 0;
 }
-input{
- padding:10px;
- width:100%;
- margin:6px 0;
- border:1px solid #ccc;
- border-radius:8px;
+.page{display:none}
+.page.active{display:block}
+.status{color:#58705d;font-size:14px}
+.result{font-size:19px;font-weight:bold;margin-top:12px}
+#popup{
+ display:none;position:fixed;inset:0;
+ background:#0008;z-index:10;
+ align-items:center;justify-content:center;padding:20px;
 }
-.hidden{display:none}
-nav{
- display:flex;
- flex-wrap:wrap;
- gap:5px;
- justify-content:center;
- padding:10px;
- background:#dce8d9;
+#popupContent{
+ background:white;padding:24px;border-radius:16px;
+ width:100%;max-width:350px;text-align:center;
 }
-nav button{flex:1}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>SMART SHELF</h1>
-<p>AI Food Freshness Monitoring</p>
-<div id="mainStatus">Loading AI models...</div>
+ <div>
+  <h2>SMART SHELF</h2>
+  <small>AI Food Monitoring System</small>
+ </div>
+ <button id="menuButton" onclick="toggleMenu()">⋮</button>
 </header>
 
-<nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('camera')">Live Camera</button>
-<button onclick="showPage('sensors')">Sensors</button>
-<button onclick="showPage('freshness')">Freshness</button>
-<button onclick="showPage('photos')">Photos Taken</button>
-</nav>
+<div id="menu">
+ <button onclick="openPage('home')">Home</button>
+ <button onclick="openPage('camera')">Live Camera</button>
+ <button onclick="openPage('sensors')">Sensor Readings</button>
+ <button onclick="openPage('photos')">Photos Taken</button>
+</div>
 
 <main>
 
-<section id="home" class="page">
-<div class="card">
-<h2>Chamber 1</h2>
-<p>Phone camera</p>
-<button onclick="openCamera(1)">Open Chamber 1</button>
-<button class="secondary" onclick="scan(1)">Scan Chamber 1</button>
-<div id="result1" class="result">Waiting for scan</div>
-</div>
+<section id="home" class="page active">
+ <div class="card">
+  <h2>My Smart Shelf</h2>
+  <p class="status" id="mainStatus">Loading AI models...</p>
 
-<div class="card">
-<h2>Chamber 2</h2>
-<p>ESP32-S3 camera</p>
-<input id="espIP" placeholder="ESP32 IP address e.g. 192.168.1.50">
-<button onclick="connectESP()">Connect ESP32</button>
-<button class="secondary" onclick="scan(2)">Scan Chamber 2</button>
-<div id="result2" class="result">Waiting for scan</div>
-</div>
+  <div class="chamber">
+   <h3>CHAMBER 1</h3>
+   <p>Phone Camera</p>
+   <button onclick="startPhoneCamera()">Open Camera</button>
+   <button class="secondary" onclick="scan(1)">Scan Chamber 1</button>
+   <div id="result1" class="result">Waiting for scan</div>
+  </div>
+
+  <div class="chamber">
+   <h3>CHAMBER 2</h3>
+   <p>ESP32-S3 Camera</p>
+   <input id="espIP" placeholder="Enter ESP32 IP address">
+   <button onclick="connectESP()">Connect Camera</button>
+   <button class="secondary" onclick="scan(2)">Scan Chamber 2</button>
+   <div id="result2" class="result">Waiting for scan</div>
+  </div>
+ </div>
 </section>
 
-<section id="camera" class="page hidden">
-<div class="card">
-<h2>Live Camera</h2>
-<select id="cameraChoice">
-<option value="1">Chamber 1 - Phone camera</option>
-<option value="2">Chamber 2 - ESP32-S3 camera</option>
-</select>
-<button onclick="openSelectedCamera()">Open Camera</button>
-<button class="secondary" onclick="stopCamera()">Stop Camera</button>
-<video id="phoneVideo" autoplay playsinline class="hidden"></video>
-<img id="espStream" class="hidden" alt="ESP32 camera stream">
-<canvas id="captureCanvas" class="hidden"></canvas>
-</div>
+<section id="camera" class="page">
+ <div class="card">
+  <h2>Live Camera</h2>
+  <video id="phoneVideo" autoplay playsinline></video>
+  <img id="espStream" style="display:none">
+  <canvas id="canvas" style="display:none"></canvas>
+  <button onclick="stopCamera()">Stop Camera</button>
+ </div>
 </section>
 
-<section id="sensors" class="page hidden">
-<div class="card">
-<h2>Sensor Readings</h2>
-<p>Enter demonstration values if physical sensors are not connected. Do not present these as measured readings.</p>
-<label>Temperature (°C)</label>
-<input id="temp" type="number" value="24">
-<label>Humidity (%)</label>
-<input id="humidity" type="number" value="60">
-<label>MQ135 reading</label>
-<input id="gas" type="number" value="250">
-<button onclick="saveSensors()">Update Display</button>
-<p id="sensorResult">No readings submitted.</p>
-</div>
+<section id="sensors" class="page">
+ <div class="card">
+  <h2>Sensor Readings</h2>
+  <p class="status">Demonstration values are not actual sensor measurements.</p>
+  <label>Temperature (°C)</label>
+  <input id="temp" type="number" value="24">
+  <label>Humidity (%)</label>
+  <input id="humidity" type="number" value="60">
+  <label>MQ135 reading</label>
+  <input id="gas" type="number" value="250">
+  <button onclick="updateSensors()">Update</button>
+  <p id="sensorResult"></p>
+ </div>
 </section>
 
-<section id="freshness" class="page hidden">
-<div class="card">
-<h2>Manual Freshness Selection</h2>
-<label>Fruit</label>
-<select id="manualFruit">
-<option>Apple</option>
-<option>Banana</option>
-</select>
-<label>Freshness</label>
-<select id="manualFreshness">
-<option>Fresh</option>
-<option>Half-ripe</option>
-<option>Ripe</option>
-<option>Overripe</option>
-<option>Rotten</option>
-</select>
-<button onclick="manualResult()">Show Result</button>
-<p id="manualResult" class="result"></p>
-</div>
-</section>
-
-<section id="photos" class="page hidden">
-<div class="card">
-<h2>Photos Taken</h2>
-<div id="photoList">No photos captured yet.</div>
-</div>
+<section id="photos" class="page">
+ <div class="card">
+  <h2>Photos Taken</h2>
+  <div id="photoList">No scans yet.</div>
+ </div>
 </section>
 
 </main>
 
+<div id="popup">
+ <div id="popupContent">
+  <h2 id="popupTitle">Confirm Fruit</h2>
+  <p id="popupText"></p>
+  <button onclick="confirmFruit(true)">YES</button>
+  <button class="secondary" onclick="confirmFruit(false)">NO</button>
+  <div id="manualChoice" style="display:none">
+   <select id="fruitChoice">
+    <option>Apple</option>
+    <option>Banana</option>
+   </select>
+   <button onclick="chooseManual()">Confirm Selection</button>
+  </div>
+ </div>
+</div>
+
 <script>
-let appleModel=null;
-let bananaModel=null;
-let phoneStream=null;
-let espConnected=false;
-let photos=[];
+let appleModel=null,bananaModel=null;
+let phoneStream=null,photos=[];
+let pendingChamber=1;
+let pendingPrediction=null;
 
 const $=id=>document.getElementById(id);
 
@@ -184,9 +169,7 @@ async function loadModels(){
  try{
   $("mainStatus").textContent="Loading AI models...";
 
-  if(!window.tmImage){
-   throw new Error("AI library did not load. Check internet connection.");
-  }
+  if(!window.tmImage)throw new Error("AI library did not load");
 
   appleModel=await tmImage.load(
    "./apple-model/model.json",
@@ -198,180 +181,159 @@ async function loadModels(){
    "./banana/metadata.json"
   );
 
-  $("mainStatus").textContent="Apple and Banana AI ready!";
- }catch(error){
-  $("mainStatus").textContent="AI loading error: "+error.message;
-  console.error(error);
+  $("mainStatus").textContent="Apple and Banana AI ready";
+ }catch(e){
+  $("mainStatus").textContent="AI error: "+e.message;
+  console.error(e);
  }
 }
 
-function showPage(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- $(page).classList.remove("hidden");
+function toggleMenu(){
+ const m=$("menu");
+ m.style.display=m.style.display==="block"?"none":"block";
 }
 
-async function openCamera(chamber){
- if(chamber===1){
-  try{
-   stopCamera();
-   phoneStream=await navigator.mediaDevices.getUserMedia({
-    video:{facingMode:"environment"},
-    audio:false
-   });
-   $("phoneVideo").srcObject=phoneStream;
-   $("phoneVideo").classList.remove("hidden");
-   showPage("camera");
-   $("cameraChoice").value="1";
-  }catch(error){
-   alert("Phone camera error: "+error.message);
-  }
- }else{
-  showPage("camera");
-  $("cameraChoice").value="2";
-  connectESP();
- }
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ $("menu").style.display="none";
 }
 
-function openSelectedCamera(){
- const chamber=Number($("cameraChoice").value);
- openCamera(chamber);
+async function startPhoneCamera(){
+ try{
+  stopCamera();
+  phoneStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"},audio:false
+  });
+  $("phoneVideo").srcObject=phoneStream;
+  openPage("camera");
+ }catch(e){alert("Camera error: "+e.message)}
 }
 
 function stopCamera(){
  if(phoneStream){
-  phoneStream.getTracks().forEach(track=>track.stop());
+  phoneStream.getTracks().forEach(t=>t.stop());
   phoneStream=null;
  }
- $("phoneVideo").classList.add("hidden");
- $("espStream").classList.add("hidden");
+ $("phoneVideo").srcObject=null;
+ $("espStream").style.display="none";
 }
 
 function connectESP(){
  const ip=$("espIP").value.trim();
- if(!ip){
-  alert("Enter your ESP32 IP address first.");
-  return;
- }
+ if(!ip){alert("Enter ESP32 IP address");return}
  $("espStream").src="http://"+ip+"/stream";
- $("espStream").classList.remove("hidden");
- $("phoneVideo").classList.add("hidden");
- $("mainStatus").textContent="Trying to connect to ESP32 camera...";
- espConnected=true;
- $("espStream").onload=()=>{$("mainStatus").textContent="ESP32 camera connected";};
- $("espStream").onerror=()=>{$("mainStatus").textContent="ESP32 stream unavailable. Check IP and camera server.";};
+ $("espStream").style.display="block";
+ openPage("camera");
+ $("espStream").onerror=()=>alert("ESP32 stream unavailable. Check its IP and firmware.");
 }
 
-async function captureImage(chamber){
+async function getImage(chamber){
  if(chamber===1){
-  if(!phoneStream || $("phoneVideo").videoWidth===0){
-   await openCamera(1);
-   await new Promise(resolve=>setTimeout(resolve,1000));
-  }
-  const video=$("phoneVideo");
-  if(!phoneStream || video.videoWidth===0){
-   throw new Error("Phone camera is not ready.");
-  }
-  const canvas=$("captureCanvas");
-  canvas.width=video.videoWidth;
-  canvas.height=video.videoHeight;
-  canvas.getContext("2d").drawImage(video,0,0);
-  return canvas;
+  if(!phoneStream)await startPhoneCamera();
+  await new Promise(r=>setTimeout(r,500));
+  const v=$("phoneVideo");
+  if(!phoneStream||!v.videoWidth)throw new Error("Phone camera not ready");
+  const c=$("canvas");
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  return c;
  }
 
  const ip=$("espIP").value.trim();
- if(!ip) throw new Error("Enter ESP32 IP address first.");
-
+ if(!ip)throw new Error("Enter ESP32 IP address");
  const response=await fetch("http://"+ip+"/capture");
- if(!response.ok) throw new Error("ESP32 capture failed.");
+ if(!response.ok)throw new Error("ESP32 capture failed");
  const blob=await response.blob();
  return await createImageBitmap(blob);
 }
 
 async function scan(chamber){
  try{
-  if(!appleModel || !bananaModel){
-   throw new Error("AI models are not loaded yet.");
-  }
+  pendingChamber=chamber;
+  if(!appleModel||!bananaModel)throw new Error("AI models are not ready");
 
   $("result"+chamber).textContent="Capturing image...";
-  const image=await captureImage(chamber);
+  const image=await getImage(chamber);
 
   $("result"+chamber).textContent="AI analysing...";
 
-  const applePred=await appleModel.predict(image);
-  const bananaPred=await bananaModel.predict(image);
+  const a=await appleModel.predict(image);
+  const b=await bananaModel.predict(image);
+  const bestA=a.reduce((x,y)=>x.probability>y.probability?x:y);
+  const bestB=b.reduce((x,y)=>x.probability>y.probability?x:y);
 
-  const bestApple=applePred.reduce((a,b)=>a.probability>b.probability?a:b);
-  const bestBanana=bananaPred.reduce((a,b)=>a.probability>b.probability?a:b);
+  const isApple=bestA.probability>=bestB.probability;
+  const best=isApple?bestA:bestB;
+  const fruit=isApple?"Apple":"Banana";
 
-  let fruit,classification,confidence;
-
-  if(bestApple.probability>bestBanana.probability){
-   fruit="Apple";
-   classification=bestApple.className;
-   confidence=bestApple.probability;
-  }else{
-   fruit="Banana";
-   classification=bestBanana.className;
-   confidence=bestBanana.probability;
-  }
-
-  if(confidence<0.60){
-   $("result"+chamber).textContent="Uncertain result. Please scan again or select manually.";
+  if(best.probability<0.60){
+   $("result"+chamber).textContent="Uncertain identification. Please scan again.";
    return;
   }
 
-  $("result"+chamber).textContent=
-   fruit+" — "+classification+
-   " ("+(confidence*100).toFixed(1)+"% confidence)";
+  pendingPrediction={
+   fruit:fruit,
+   freshness:best.className,
+   confidence:best.probability
+  };
+
+  $("popupTitle").textContent="Fruit Confirmation";
+  $("popupText").textContent="AI identified: "+fruit+". Is this correct?";
+  $("manualChoice").style.display="none";
+  $("popup").style.display="flex";
 
   photos.push({
    chamber,
    fruit,
-   classification,
-   confidence,
+   freshness:best.className,
    time:new Date().toLocaleTimeString()
   });
   updatePhotos();
 
- }catch(error){
-  $("result"+chamber).textContent="Scan error: "+error.message;
-  console.error(error);
+ }catch(e){
+  $("result"+chamber).textContent="Scan error: "+e.message;
  }
+}
+
+function confirmFruit(yes){
+ if(yes){
+  const p=pendingPrediction;
+  $("result"+pendingChamber).textContent=
+   p.fruit+" — "+p.freshness+
+   " ("+(p.confidence*100).toFixed(1)+"% confidence)";
+  $("popup").style.display="none";
+ }else{
+  $("popupText").textContent="Please select the correct fruit.";
+  $("manualChoice").style.display="block";
+ }
+}
+
+function chooseManual(){
+ const fruit=$("fruitChoice").value;
+ $("result"+pendingChamber).textContent=
+  fruit+" — Manual fruit selection. Freshness not confirmed.";
+ $("popup").style.display="none";
 }
 
 function updatePhotos(){
  $("photoList").innerHTML="";
- if(photos.length===0){
-  $("photoList").textContent="No photos captured yet.";
-  return;
+ if(!photos.length){
+  $("photoList").textContent="No scans yet.";return;
  }
  photos.slice().reverse().forEach(p=>{
-  const div=document.createElement("p");
-  div.textContent="Chamber "+p.chamber+" | "+p.fruit+" | "+p.classification+" | "+p.time;
-  $("photoList").appendChild(div);
+  const d=document.createElement("p");
+  d.textContent="Chamber "+p.chamber+" | "+p.fruit+
+   " | "+p.freshness+" | "+p.time;
+  $("photoList").appendChild(d);
  });
 }
 
-function saveSensors(){
- const t=Number($("temp").value);
- const h=Number($("humidity").value);
- const g=Number($("gas").value);
-
- if(!Number.isFinite(t)||!Number.isFinite(h)||!Number.isFinite(g)){
-  alert("Enter valid readings.");
-  return;
- }
-
+function updateSensors(){
  $("sensorResult").textContent=
-  "Demonstration values — Temperature: "+t+
-  " °C | Humidity: "+h+"% | MQ135: "+g;
-}
-
-function manualResult(){
- const fruit=$("manualFruit").value;
- const freshness=$("manualFreshness").value;
- $("manualResult").textContent=fruit+" — "+freshness;
+  "Demonstration values — Temperature: "+$("temp").value+
+  " °C | Humidity: "+$("humidity").value+
+  "% | MQ135: "+$("gas").value;
 }
 
 loadModels();
