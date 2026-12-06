@@ -12,16 +12,9 @@
 
 <style>
 :root{
- --bg:#07130f;
- --panel:#0e211a;
- --panel2:#132a21;
- --green:#13d98b;
- --mint:#8affce;
- --text:#eafff4;
- --muted:#91ad9e;
- --border:#244637;
- --danger:#ff7373;
- --warning:#ffc76b;
+ --bg:#07130f;--panel:#0e211a;--green:#13d98b;
+ --mint:#8affce;--text:#eafff4;--muted:#91ad9e;
+ --border:#244637;--danger:#ff7373;--warning:#ffc76b;
 }
 *{box-sizing:border-box}
 body{
@@ -40,29 +33,22 @@ button{
  color:white;padding:12px 16px;border-radius:10px;
  margin:4px;cursor:pointer;font-weight:bold
 }
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{
- background:#172e24;color:var(--mint);border:1px solid var(--border)
-}
+button:disabled{opacity:.5}
+.secondary{background:#172e24;color:var(--mint);border:1px solid var(--border)}
 #menuButton{font-size:25px;background:transparent;border:0;padding:5px 12px}
 #menu{
  display:none;position:absolute;right:12px;top:65px;
  background:#10251b;border:1px solid var(--border);
- padding:10px;border-radius:13px;z-index:10;
- box-shadow:0 10px 30px #0009;min-width:190px
+ padding:10px;border-radius:13px;z-index:10;min-width:190px
 }
-#menu button{
- display:block;width:100%;text-align:left;background:transparent;
- border:0;color:var(--text);margin:2px 0
-}
-#menu button:hover{background:#1b3c2c}
+#menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text)}
 main{max-width:780px;margin:auto;padding:14px}
 .page{display:none}
 .page.active{display:block}
 .card{
  background:linear-gradient(145deg,#10251b,#0b1c14);
  border:1px solid var(--border);border-radius:18px;
- padding:18px;margin:14px 0;box-shadow:0 10px 28px #0004
+ padding:18px;margin:14px 0
 }
 .card h2{margin-top:0;color:var(--mint)}
 .hero{
@@ -72,59 +58,30 @@ main{max-width:780px;margin:auto;padding:14px}
 }
 .hero h2{margin:0 0 7px;font-size:24px}
 .status{color:var(--muted);font-size:14px;line-height:1.5}
-.statusLine{
- display:flex;align-items:center;gap:9px;margin-top:12px;
- color:var(--mint);font-size:13px
-}
-.dot{
- width:9px;height:9px;border-radius:50%;
- background:var(--warning);box-shadow:0 0 10px currentColor
-}
+.statusLine{display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--mint);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warning)}
 .dot.ok{background:var(--green)}
 .dot.bad{background:var(--danger)}
-.chamber{
- background:#0a1a13;border:1px solid var(--border);
- border-radius:15px;padding:16px;margin:14px 0
-}
+.chamber{background:#0a1a13;border:1px solid var(--border);border-radius:15px;padding:16px;margin:14px 0}
 .chamber h3{margin:0 0 8px;color:var(--mint);letter-spacing:1px}
 .chamber p{color:var(--muted);margin:6px 0 12px}
-.result{
- background:#10271c;border-radius:10px;padding:12px;
- margin-top:12px;min-height:42px;line-height:1.5;
- overflow-wrap:anywhere
-}
+.result{background:#10271c;border-radius:10px;padding:12px;margin-top:12px;min-height:42px;line-height:1.5;overflow-wrap:anywhere}
 .error{color:var(--danger);border:1px solid #713c3c}
 .success{color:var(--mint);border:1px solid #286348}
 .warning{color:var(--warning)}
 input,select{
- width:100%;padding:13px;background:#091810;
- color:var(--text);border:1px solid var(--border);
- border-radius:9px;margin:7px 0
+ width:100%;padding:13px;background:#091810;color:var(--text);
+ border:1px solid var(--border);border-radius:9px;margin:7px 0
 }
 label{display:block;color:var(--mint);font-size:13px;margin-top:12px}
-video,img.preview{
- width:100%;max-height:360px;object-fit:contain;
- background:#020806;border-radius:12px;margin-top:10px
-}
-#espStream{display:none}
-.photo{
- display:flex;gap:12px;align-items:center;
- padding:10px 0;border-bottom:1px solid var(--border)
-}
+video{width:100%;max-height:400px;object-fit:contain;background:#020806;border-radius:12px;margin-top:10px}
+.photo{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
 .photo img{width:85px;height:75px;object-fit:cover;border-radius:9px}
 .photo small{color:var(--muted)}
-#popup{
- display:none;position:fixed;inset:0;background:#000b;
- z-index:20;align-items:center;justify-content:center;padding:20px
-}
-#popupContent{
- background:#10251b;border:1px solid #347653;
- padding:24px;border-radius:18px;width:100%;max-width:360px;
- text-align:center;box-shadow:0 15px 50px #0009
-}
+#popup{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:20px}
+#popupContent{background:#10251b;border:1px solid #347653;padding:24px;border-radius:18px;width:100%;max-width:360px;text-align:center}
 #popupContent h2{color:var(--mint)}
 #manualChoice{display:none}
-hr{border:0;border-top:1px solid var(--border);margin:18px 0}
 footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
 </style>
 </head>
@@ -139,10 +96,10 @@ footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
 </header>
 
 <div id="menu">
- <button onclick="openPage('home')">⌂ &nbsp; Home</button>
- <button onclick="openPage('camera')">◉ &nbsp; Live Camera</button>
- <button onclick="openPage('sensors')">▤ &nbsp; Sensor Readings</button>
- <button onclick="openPage('photos')">▣ &nbsp; Photos Taken</button>
+ <button onclick="openPage('home')">⌂ Home</button>
+ <button onclick="openPage('camera')">◉ Live Camera</button>
+ <button onclick="openPage('sensors')">▤ Sensor Readings</button>
+ <button onclick="openPage('photos')">▣ Photos Taken</button>
 </div>
 
 <main>
@@ -159,20 +116,15 @@ footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
  <div class="card">
   <div class="chamber">
    <h3>CHAMBER 1</h3>
-   <p>Phone Camera</p>
-   <button onclick="startPhoneCamera()">Open Camera</button>
-   <button class="secondary" onclick="scan(1)">Scan Chamber 1</button>
+   <p>Phone Camera – Shared Camera</p>
+   <button onclick="openCamera(1)">Scan Chamber 1</button>
    <div id="result1" class="result">Waiting for scan</div>
   </div>
 
   <div class="chamber">
    <h3>CHAMBER 2</h3>
-   <p>ESP32-S3 Camera</p>
-   <label>ESP32 IP Address</label>
-   <input id="espIP" placeholder="Example: 192.168.1.25">
-   <button onclick="connectESP()">Connect Camera</button>
-   <button class="secondary" onclick="scan(2)">Scan Chamber 2</button>
-   <div id="espStatus" class="status">Camera not connected</div>
+   <p>Phone Camera – Shared Camera</p>
+   <button onclick="openCamera(2)">Scan Chamber 2</button>
    <div id="result2" class="result">Waiting for scan</div>
   </div>
  </div>
@@ -180,32 +132,41 @@ footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
 
 <section id="camera" class="page">
  <div class="card">
-  <h2>Live Camera</h2>
-  <p class="status" id="cameraStatus">Select a camera to begin.</p>
+  <h2>Phone Camera</h2>
+  <p class="status" id="cameraStatus">Select a chamber to scan.</p>
   <video id="phoneVideo" autoplay playsinline muted></video>
-  <img id="espStream" class="preview" alt="ESP32 camera stream">
   <canvas id="canvas" style="display:none"></canvas>
-  <hr>
-  <button onclick="startPhoneCamera()">Phone Camera</button>
-  <button class="secondary" onclick="connectESP()">ESP32 Camera</button>
-  <button class="secondary" onclick="stopCamera()">Stop Camera</button>
+  <div>
+   <button onclick="captureAndScan()">CAPTURE & SCAN</button>
+   <button class="secondary" onclick="stopCamera()">STOP CAMERA</button>
+  </div>
  </div>
 </section>
 
 <section id="sensors" class="page">
  <div class="card">
   <h2>Sensor Readings</h2>
-  <p class="status warning">
-   Demonstration values only. These are manually entered values,
-   not live sensor measurements.
-  </p>
+  <p class="status warning">Demonstration values only – manually entered, not live sensor measurements.</p>
+
+  <h3>CHAMBER 1</h3>
   <label>Temperature (°C)</label>
-  <input id="temp" type="number" value="24">
+  <input id="temp1" type="number" value="24">
   <label>Humidity (%)</label>
-  <input id="humidity" type="number" value="60">
+  <input id="humidity1" type="number" value="60">
   <label>MQ135 reading</label>
-  <input id="gas" type="number" value="250">
-  <button onclick="updateSensors()">Update Readings</button>
+  <input id="gas1" type="number" value="250">
+
+  <hr>
+
+  <h3>CHAMBER 2</h3>
+  <label>Temperature (°C)</label>
+  <input id="temp2" type="number" value="25">
+  <label>Humidity (%)</label>
+  <input id="humidity2" type="number" value="65">
+  <label>MQ135 reading</label>
+  <input id="gas2" type="number" value="300">
+
+  <button onclick="updateSensors()">UPDATE READINGS</button>
   <div id="sensorResult" class="result">No update yet.</div>
  </div>
 </section>
@@ -221,7 +182,7 @@ footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
 
 <div id="popup">
  <div id="popupContent">
-  <h2 id="popupTitle">Confirm Fruit</h2>
+  <h2>Fruit Confirmation</h2>
   <p id="popupText"></p>
   <button onclick="confirmFruit(true)">YES</button>
   <button class="secondary" onclick="confirmFruit(false)">NO</button>
@@ -239,11 +200,9 @@ footer{text-align:center;color:#6f8c7c;font-size:12px;padding:20px}
 <footer>SMART SHELF · SAVE FOOD, SAVE FUTURE</footer>
 
 <script>
-let appleModel=null, bananaModel=null;
-let phoneStream=null, photos=[];
-let pendingChamber=1, pendingPrediction=null;
-let espConnected=false;
-
+let appleModel=null,bananaModel=null;
+let phoneStream=null,photos=[];
+let pendingChamber=1,pendingPrediction=null;
 const $=id=>document.getElementById(id);
 
 function setResult(chamber,message,type=""){
@@ -252,31 +211,18 @@ function setResult(chamber,message,type=""){
  el.className="result "+type;
 }
 
-function showError(message){
- $("cameraStatus").textContent=message;
- $("cameraStatus").className="status warning";
-}
-
 async function loadModels(){
  try{
   $("mainStatus").textContent="Loading Apple and Banana AI...";
-  if(!window.tmImage) throw new Error("AI library did not load. Check internet connection.");
-
-  appleModel=await tmImage.load(
-   "./apple-model/model.json",
-   "./apple-model/metadata.json"
-  );
-  bananaModel=await tmImage.load(
-   "./banana/model.json",
-   "./banana/metadata.json"
-  );
-
+  if(!window.tmImage)throw new Error("AI library did not load. Check internet.");
+  appleModel=await tmImage.load("./apple-model/model.json","./apple-model/metadata.json");
+  bananaModel=await tmImage.load("./banana/model.json","./banana/metadata.json");
   $("mainStatus").textContent="Apple and Banana AI ready";
   $("aiDot").className="dot ok";
  }catch(e){
   $("mainStatus").textContent="AI loading failed: "+e.message;
   $("aiDot").className="dot bad";
-  console.error("AI loading error:",e);
+  console.error(e);
  }
 }
 
@@ -284,272 +230,119 @@ function toggleMenu(){
  const m=$("menu");
  m.style.display=m.style.display==="block"?"none":"block";
 }
-
 function openPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
  $("menu").style.display="none";
 }
 
-function explainCameraError(e){
- const name=e && e.name ? e.name : "";
- if(!window.isSecureContext){
-  return "Camera blocked: the app is not using a secure connection. Set Capacitor androidScheme to https and rebuild.";
- }
- if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-  return "Camera API unavailable. Check the app's HTTPS configuration and Android WebView.";
- }
- if(name==="NotAllowedError" || name==="PermissionDeniedError" || name==="SecurityError"){
-  return "Android/WebView denied camera access. Check app Camera permission and native WebView permission handling.";
- }
- if(name==="NotFoundError" || name==="DevicesNotFoundError"){
-  return "No available camera was found on this device.";
- }
- if(name==="NotReadableError" || name==="TrackStartError"){
-  return "Camera is busy or being used by another app. Close other camera apps and retry.";
- }
- if(name==="OverconstrainedError"){
-  return "The requested camera is unavailable. Try again without the rear-camera preference.";
- }
- return "Camera error: "+(e && e.message ? e.message : "Unknown error");
-}
-
-async function startPhoneCamera(){
+async function openCamera(chamber){
+ pendingChamber=chamber;
+ openPage("camera");
+ $("cameraStatus").textContent="Starting phone camera for Chamber "+chamber+"...";
  try{
-  if(phoneStream){
-   $("phoneVideo").srcObject=phoneStream;
-   openPage("camera");
-   $("cameraStatus").textContent="Phone camera is running.";
-   return;
-  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+   throw new Error("Camera API unavailable. Check app camera permission and HTTPS configuration.");
 
-  if(!window.isSecureContext){
-   throw new Error("INSECURE_CONTEXT");
+  if(!phoneStream){
+   phoneStream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:"environment"}},audio:false
+   });
   }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-   throw new Error("CAMERA_API_UNAVAILABLE");
-  }
-
-  $("cameraStatus").textContent="Requesting camera access...";
-  const constraints={video:{facingMode:{ideal:"environment"}},audio:false};
-
-  try{
-   phoneStream=await navigator.mediaDevices.getUserMedia(constraints);
-  }catch(firstError){
-   if(firstError.name==="OverconstrainedError"){
-    phoneStream=await navigator.mediaDevices.getUserMedia({
-     video:true,audio:false
-    });
-   }else{
-    throw firstError;
-   }
-  }
-
   $("phoneVideo").srcObject=phoneStream;
   await $("phoneVideo").play();
-  $("espStream").style.display="none";
-  $("phoneVideo").style.display="block";
-  openPage("camera");
-  $("cameraStatus").textContent="Phone camera connected.";
+  $("cameraStatus").textContent="Camera ready. Point it at Chamber "+chamber+" and press CAPTURE & SCAN.";
  }catch(e){
-  let message;
-  if(e.message==="INSECURE_CONTEXT"){
-   message="Camera blocked: app connection is not secure. Change androidScheme to https and rebuild.";
-  }else if(e.message==="CAMERA_API_UNAVAILABLE"){
-   message="Camera API unavailable. Check Capacitor HTTPS configuration.";
-  }else{
-   message=explainCameraError(e);
-  }
-  showError(message);
-  setResult(1,message,"error");
-  console.error("Phone camera error:",e);
+  $("cameraStatus").textContent="Camera error: "+e.message;
+  setResult(chamber,"Camera error: "+e.message,"error");
+  console.error(e);
  }
 }
 
-function stopCamera(){
- if(phoneStream){
-  phoneStream.getTracks().forEach(track=>track.stop());
-  phoneStream=null;
- }
- $("phoneVideo").srcObject=null;
- $("phoneVideo").style.display="block";
- $("espStream").style.display="none";
- $("cameraStatus").textContent="Camera stopped.";
-}
-
-function getESPBase(){
- let ip=$("espIP").value.trim();
- if(!ip) throw new Error("Enter the ESP32 IP address first.");
- ip=ip.replace(/^https?:\/\//i,"").replace(/\/$/,"");
- return "http://"+ip;
-}
-
-async function connectESP(){
+async function captureAndScan(){
+ const chamber=pendingChamber;
  try{
-  const base=getESPBase();
-  $("espStatus").textContent="Connecting to ESP32...";
-  $("cameraStatus").textContent="Connecting to ESP32 camera...";
+  if(!appleModel||!bananaModel)
+   throw new Error("AI models are not ready. Check the Home screen.");
 
-  const image=$("espStream");
-  image.onload=()=>{
-   espConnected=true;
-   $("espStatus").textContent="ESP32 stream connected.";
-   $("cameraStatus").textContent="ESP32 camera connected.";
-  };
-  image.onerror=()=>{
-   espConnected=false;
-   $("espStatus").textContent="ESP32 stream unavailable.";
-   showError("ESP32 stream unavailable. Check its IP, Wi-Fi and camera firmware.");
-  };
-
-  image.src=base+"/stream";
-  image.style.display="block";
-  $("phoneVideo").style.display="none";
-  openPage("camera");
- }catch(e){
-  $("espStatus").textContent=e.message;
-  setResult(2,e.message,"error");
- }
-}
-
-async function captureESP(){
- const base=getESPBase();
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),10000);
- try{
-  const response=await fetch(base+"/capture",{signal:controller.signal});
-  if(!response.ok) throw new Error("ESP32 capture returned HTTP "+response.status);
-  const blob=await response.blob();
-  if(!blob.type.startsWith("image/")){
-   throw new Error("ESP32 did not return an image. Check /capture firmware endpoint.");
-  }
-  const url=URL.createObjectURL(blob);
-  const image=new Image();
-  image.src=url;
-  await new Promise((resolve,reject)=>{
-   image.onload=resolve;
-   image.onerror=()=>reject(new Error("Could not decode ESP32 photo."));
-  });
-  return {image,url};
- }catch(e){
-  if(e.name==="AbortError"){
-   throw new Error("ESP32 camera timed out. Check Wi-Fi and IP address.");
-  }
-  if(e instanceof TypeError){
-   throw new Error("Cannot reach ESP32. Check same Wi-Fi network, IP and CORS settings.");
-  }
-  throw e;
- }finally{
-  clearTimeout(timer);
- }
-}
-
-async function getImage(chamber){
- if(chamber===1){
-  if(!phoneStream){
-   await startPhoneCamera();
-  }
-  if(!phoneStream) throw new Error("Phone camera did not start. See the camera error message.");
   const video=$("phoneVideo");
-  if(!video.videoWidth || !video.videoHeight){
-   await new Promise(resolve=>setTimeout(resolve,700));
-  }
-  if(!video.videoWidth) throw new Error("Phone camera is not ready. Try opening it again.");
+  if(!phoneStream||!video.videoWidth)
+   throw new Error("Camera is not ready. Open the chamber camera again.");
 
+  $("cameraStatus").textContent="Capturing Chamber "+chamber+"...";
   const canvas=$("canvas");
   canvas.width=video.videoWidth;
   canvas.height=video.videoHeight;
   canvas.getContext("2d").drawImage(video,0,0);
-  return {image:canvas,data:canvas.toDataURL("image/jpeg",0.85)};
- }
+  const photo=canvas.toDataURL("image/jpeg",0.85);
 
- const captured=await captureESP();
- const canvas=$("canvas");
- canvas.width=captured.image.naturalWidth;
- canvas.height=captured.image.naturalHeight;
- canvas.getContext("2d").drawImage(captured.image,0,0);
- const data=canvas.toDataURL("image/jpeg",0.85);
- URL.revokeObjectURL(captured.url);
- return {image:canvas,data};
-}
-
-async function scan(chamber){
- pendingChamber=chamber;
- try{
-  if(!appleModel || !bananaModel){
-   throw new Error("AI models are not ready. Check the AI status at the top of Home.");
-  }
-
-  setResult(chamber,"Capturing image...");
-  const captured=await getImage(chamber);
-
+  $("cameraStatus").textContent="AI analysing fruit...";
   setResult(chamber,"AI analysing image...");
-  const applePredictions=await appleModel.predict(captured.image);
-  const bananaPredictions=await bananaModel.predict(captured.image);
 
-  const bestA=applePredictions.reduce((x,y)=>x.probability>y.probability?x:y);
-  const bestB=bananaPredictions.reduce((x,y)=>x.probability>y.probability?x:y);
+  const apple=await appleModel.predict(canvas);
+  const banana=await bananaModel.predict(canvas);
+  const bestA=apple.reduce((a,b)=>a.probability>b.probability?a:b);
+  const bestB=banana.reduce((a,b)=>a.probability>b.probability?a:b);
 
   const isApple=bestA.probability>=bestB.probability;
   const best=isApple?bestA:bestB;
   const fruit=isApple?"Apple":"Banana";
 
   if(best.probability<0.60){
-   setResult(chamber,"Uncertain identification. Please try another scan.","warning");
+   setResult(chamber,"Uncertain identification. Please try again.","warning");
+   $("cameraStatus").textContent="Scan uncertain. Try another photo.";
    return;
   }
 
   pendingPrediction={
-   fruit,
+   fruit:fruit,
    freshness:best.className,
    confidence:best.probability,
-   photo:captured.data
+   photo:photo
   };
 
-  $("popupTitle").textContent="Fruit Confirmation";
   $("popupText").textContent="AI identified "+fruit+". Is this correct?";
   $("manualChoice").style.display="none";
   $("popup").style.display="flex";
+  $("cameraStatus").textContent="AI scan completed. Confirm the fruit.";
  }catch(e){
-  const message=e.message || "Unknown scan error.";
-  setResult(chamber,"Scan failed: "+message,"error");
-  console.error("Scan error:",e);
+  setResult(chamber,"Scan failed: "+e.message,"error");
+  $("cameraStatus").textContent="Scan failed: "+e.message;
+  console.error(e);
  }
 }
 
 function confirmFruit(yes){
- if(!pendingPrediction){
-  $("popup").style.display="none";
-  return;
- }
+ if(!pendingPrediction)return;
  if(yes){
   const p=pendingPrediction;
-  setResult(pendingChamber,
-   p.fruit+" — "+p.freshness+" ("+(p.confidence*100).toFixed(1)+"% confidence)",
-   "success");
-  savePhoto(p.fruit,p.freshness,p.confidence,p.photo,pendingChamber);
+  setResult(pendingChamber,p.fruit+" — "+p.freshness+
+   " ("+(p.confidence*100).toFixed(1)+"% confidence)","success");
+  savePhoto(p,pendingChamber);
   $("popup").style.display="none";
   pendingPrediction=null;
+  openPage("home");
  }else{
-  $("popupText").textContent="Please select the correct fruit.";
+  $("popupText").textContent="Select the correct fruit below.";
   $("manualChoice").style.display="block";
  }
 }
 
 function chooseManual(){
+ if(!pendingPrediction)return;
  const fruit=$("fruitChoice").value;
  const p=pendingPrediction;
- if(!p)return;
- setResult(pendingChamber,
-  fruit+" — Manual fruit selection. Freshness not confirmed.","warning");
- savePhoto(fruit,"Manual selection",null,p.photo,pendingChamber);
+ setResult(pendingChamber,fruit+" — Manual fruit selection. Freshness not confirmed.","warning");
+ savePhoto({...p,fruit:fruit,freshness:"Manual selection",confidence:null},pendingChamber);
  $("popup").style.display="none";
  pendingPrediction=null;
+ openPage("home");
 }
 
-function savePhoto(fruit,freshness,confidence,data,chamber){
+function savePhoto(p,chamber){
  photos.push({
-  chamber,fruit,freshness,confidence,data,
+  chamber:chamber,fruit:p.fruit,freshness:p.freshness,
+  confidence:p.confidence,data:p.photo,
   time:new Date().toLocaleString()
  });
  updatePhotos();
@@ -558,16 +351,12 @@ function savePhoto(fruit,freshness,confidence,data,chamber){
 function updatePhotos(){
  const list=$("photoList");
  list.innerHTML="";
- if(!photos.length){
-  list.textContent="No scans yet.";
-  return;
- }
+ if(!photos.length){list.textContent="No scans yet.";return;}
  photos.slice().reverse().forEach(p=>{
   const row=document.createElement("div");
   row.className="photo";
   const img=document.createElement("img");
   img.src=p.data;
-  img.alt="Captured fruit";
   const details=document.createElement("div");
   const title=document.createElement("strong");
   title.textContent="Chamber "+p.chamber+" · "+p.fruit;
@@ -575,26 +364,34 @@ function updatePhotos(){
   info.textContent=p.freshness+
    (p.confidence===null?"":" · "+(p.confidence*100).toFixed(1)+"%")+
    " · "+p.time;
-  details.appendChild(title);
-  details.appendChild(document.createElement("br"));
-  details.appendChild(info);
-  row.appendChild(img);
-  row.appendChild(details);
+  details.append(title,document.createElement("br"),info);
+  row.append(img,details);
   list.appendChild(row);
  });
 }
 
-function updateSensors(){
- const t=$("temp").value;
- const h=$("humidity").value;
- const g=$("gas").value;
- if(t==="" || h==="" || g===""){
-  $("sensorResult").textContent="Please enter all three values.";
-  return;
+function stopCamera(){
+ if(phoneStream){
+  phoneStream.getTracks().forEach(t=>t.stop());
+  phoneStream=null;
  }
- $("sensorResult").textContent=
-  "Demo values — Temperature: "+t+" °C | Humidity: "+h+
-  "% | MQ135: "+g;
+ $("phoneVideo").srcObject=null;
+ $("cameraStatus").textContent="Camera stopped.";
+}
+
+function updateSensors(){
+ const values=[];
+ for(let i=1;i<=2;i++){
+  const t=$("temp"+i).value;
+  const h=$("humidity"+i).value;
+  const g=$("gas"+i).value;
+  if(t===""||h===""||g===""){
+   $("sensorResult").textContent="Enter all readings for both chambers.";
+   return;
+  }
+  values.push("Chamber "+i+": "+t+" °C, "+h+"% humidity, MQ135 "+g);
+ }
+ $("sensorResult").textContent="DEMO READINGS — "+values.join(" | ");
 }
 
 loadModels();
