@@ -1,9 +1,10 @@
+
 {
   "appId": "com.foodsaver.fruitshelf",
   "appName": "Fruit Shelf",
   "webDir": "www",
   "server": {
-    "androidScheme": "http",
+    "androidScheme": "https",
     "cleartext": true
   }
 }
